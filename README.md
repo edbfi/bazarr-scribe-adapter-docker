@@ -68,5 +68,3 @@ To build locally, run `./build.sh amd64` or `./build.sh arm64` from the reposito
 
 - Docker packaging: [GPL-3.0 license](LICENSE).
 - Application: [AGPL-3.0-or-later source repository](https://github.com/edbfi/bazarr-scribe-adapter).
-
-`.gitattributes`, `.gitignore`, `build.sh`, `packages.txt`, `meta.json`, both Dockerfiles, `.github/workflows/call-build.yml`, `.github/workflows/call-update.yml` and the s6 `type`, `up`, `dependencies.d/*` and `run` files derive from [hotio/qbittorrent](https://github.com/hotio/qbittorrent) and are GPL-3.0. edbfi modified `meta.json`, both Dockerfiles, `call-build.yml`, `call-update.yml`, `init-setup-app/run` and `service-bazarr-scribe-adapter/run` in 2026-12.
