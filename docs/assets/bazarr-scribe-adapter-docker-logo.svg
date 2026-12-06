@@ -1,13 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
   <title id="title">bazarr-scribe-adapter-docker logo</title>
-  <desc id="desc">A quill writing a sound wave into a subtitle bar, beside a stack of containers.</desc>
+  <desc id="desc">A speech bubble containing an audio waveform pointing down to subtitle lines, with a shipping container badge in the lower right.</desc>
   <rect x="12" y="12" width="232" height="232" rx="48" fill="#172638" stroke="#74869b" stroke-width="2"/>
-  <path d="M44 116h12m10-18v36m14-50v64m14-40v16m14-30v44m14-58v72m14-48v24m14-12h20" fill="none" stroke="#61d7de" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M212 34c-40 6-66 34-72 72l-6 26 20-14c34-12 56-44 58-84Z" fill="#ffba69"/>
-  <path d="M208 40c-22 22-40 48-56 78" fill="none" stroke="#172638" stroke-width="3" stroke-linecap="round"/>
-  <path d="M134 132l-4 10" fill="none" stroke="#f3f6fa" stroke-width="4" stroke-linecap="round"/>
-  <path d="M36 52h24v18H36zm28 0h24v18H64zm-14-22h24v18H50z" fill="#2496ed"/>
-  <path d="M44 55v12m8-12v12m20-12v12m8-12v12m-22-34v12m8-12v12" fill="none" stroke="#172638" stroke-width="2"/>
-  <rect x="36" y="160" width="184" height="52" rx="12" fill="#f3f6fa"/>
-  <path d="M60 178h136m-112 16h88" fill="none" stroke="#007c91" stroke-width="7" stroke-linecap="round"/>
+  <path d="M58 32h108a22 22 0 0 1 22 22v36a22 22 0 0 1-22 22h-40l-11 16q-3 4-6 0l-11-16H58a22 22 0 0 1-22-22V54a22 22 0 0 1 22-22Z" fill="#61d7de"/>
+  <path d="M64 65v14m24-23v32m24-37v42m24-34v26m24-19v12" fill="none" stroke="#172638" stroke-width="12" stroke-linecap="round"/>
+  <g fill="#f3f6fa">
+    <rect x="44" y="144" width="84" height="16" rx="8"/>
+    <rect x="140" y="144" width="40" height="16" rx="8"/>
+    <rect x="72" y="176" width="80" height="16" rx="8"/>
+  </g>
+  <rect x="164" y="184" width="64" height="40" rx="4" fill="#61d7de"/>
+  <g fill="#172638">
+    <rect x="176" y="192" width="8" height="24"/>
+    <rect x="192" y="192" width="8" height="24"/>
+    <rect x="208" y="192" width="8" height="24"/>
+  </g>
 </svg>
