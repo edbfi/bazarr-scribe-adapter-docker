@@ -1,0 +1,10 @@
+#!/command/with-contenv bash
+# Modified from Hotio's original by edbfi, 2026-12.
+# shellcheck shell=bash
+
+umask "${UMASK}"
+
+HOME="${APP_DIR}" && export HOME
+
+cd "${APP_DIR}" || exit 1
+exec s6-setuidgid hotio "${APP_DIR}/.venv/bin/python" -m uvicorn bazarr_scribe_adapter.app:app --host 0.0.0.0 --port "${PORT}" --no-access-log
