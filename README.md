@@ -34,7 +34,7 @@ The `release` branch builds the latest Bazarr Scribe Adapter release tag.
 ```yaml
 services:
   bazarr-scribe-adapter:
-    image: ghcr.io/edbfi/bazarr-scribe-adapter-docker:release
+    image: ghcr.io/edbfi/bazarr-scribe-adapter-docker:nightly
     environment:
       - PUID=1000
       - PGID=1000
