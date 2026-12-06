@@ -52,7 +52,7 @@ services:
     stop_grace_period: 35m
 ```
 
-Put the adapter on the same Docker network as Bazarr and set Bazarr's WhisperAI URL to `http://bazarr-scribe-adapter:9000`; no host port is needed. `stop_grace_period` bounds how long a stop waits for a running transcription to finish. Run the operator CLI as the service user:
+Put the adapter on the same Docker network as Bazarr and set Bazarr's WhisperAI URL to `http://bazarr-scribe-adapter:9000`; no host port is needed. `stop_grace_period` bounds how long a stop waits for a running transcription to finish. Run the operator CLI as the service user; `$video` must be the exact absolute path Bazarr sends:
 
 ```sh
 docker compose exec bazarr-scribe-adapter s6-setuidgid hotio /app/.venv/bin/python -m bazarr_scribe_adapter.app --language "$language" --arm "$video" "$max_seconds"
