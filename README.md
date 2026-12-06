@@ -27,12 +27,6 @@ The `release` branch builds the latest Bazarr Scribe Adapter release tag. The `n
 
 The release channel follows the app's latest published, non-prerelease GitHub Release with a plain `X.Y.Z` tag (release titles may say `v`). Publish only an owner-approved, tested commit from `main`; never move a published tag. A bare tag does not publish anything.
 
-## Building
-
-Images are built and published by the Hotio workflows in `edbfi/base-image`. `.github/workflows/call-build.yml` runs on every push (except to a branch named `workflows`), builds and smoke-tests (`/status`) linux/amd64 and linux/arm64, then publishes `ghcr.io/edbfi/bazarr-scribe-adapter-docker:<branch>`, `<branch>-<commit>` and `<branch>-<version>` (from `release` also `latest`). `.github/workflows/call-update.yml` runs hourly: it evaluates the `__command` keys in `meta.json` (the latest release tag as `version`, the current `alpinevpn` base image as `upstream_tag_sha`) and commits any change, which triggers a new build.
-
-To build locally, run `./build.sh amd64` or `./build.sh arm64` from the repository root (needs `docker` and `jq`); `./build.sh update` refreshes `meta.json` the way the hourly workflow does.
-
 ## Environment Variables
 
 - `PUID`, `PGID`, `UMASK` and `TZ` work as on every Hotio image; the app runs as `PUID:PGID`.
@@ -63,6 +57,12 @@ services:
 ```sh
 docker exec bazarr-scribe-adapter s6-setuidgid hotio /app/.venv/bin/python -m bazarr_scribe_adapter.app --arm "$video" "$max_seconds"
 ```
+
+## Building
+
+Images are built and published by the Hotio workflows in `edbfi/base-image`. `.github/workflows/call-build.yml` runs on every push (except to a branch named `workflows`), builds and smoke-tests (`/status`) linux/amd64 and linux/arm64, then publishes `ghcr.io/edbfi/bazarr-scribe-adapter-docker:<branch>`, `<branch>-<commit>` and `<branch>-<version>` (from `release` also `latest`). `.github/workflows/call-update.yml` runs hourly: it evaluates the `__command` keys in `meta.json` (the latest release tag as `version`, the current `alpinevpn` base image as `upstream_tag_sha`) and commits any change, which triggers a new build.
+
+To build locally, run `./build.sh amd64` or `./build.sh arm64` from the repository root (needs `docker` and `jq`); `./build.sh update` refreshes `meta.json` the way the hourly workflow does.
 
 ## License
 
