@@ -28,7 +28,7 @@ The `release` branch builds the latest Bazarr Scribe Adapter release tag.
 
 - `PUID`, `PGID`, `UMASK` and `TZ` work as on every Hotio image; the app runs as `PUID:PGID`.
 - `SCRIBE_LANGUAGES`, `SCRIBE_CAPTIONS` and `SCRIBE_LOG_LEVEL` are described in the [app README](https://github.com/edbfi/bazarr-scribe-adapter#configuration).
-- `SCRIBE_CONFIG` optionally points to a TOML file that enables the automation worker; see below.
+- `SCRIBE_CONFIG` optionally points to a TOML file for the automation worker and ElevenLabs keys; see below.
 - The ElevenLabs key is a file mounted read-only at `/run/secrets/elevenlabs_key`, readable by `PUID`.
 - State lives in `/config/data` (mode 0700, `SCRIBE_STATE_DIR`). Keep it: it holds the ledger, cache and saved responses.
 
@@ -50,7 +50,7 @@ services:
     stop_grace_period: 35m
 ```
 
-Put the adapter on the same Docker network as Bazarr and set Bazarr's WhisperAI URL to `http://bazarr-scribe-adapter:9000`; no host port is needed. On `docker stop`, Granian stops accepting requests and gives a running transcription up to 30 minutes to finish; keep `stop_grace_period` above that. Run the operator CLI as the service user; `$video` must be the exact absolute path Bazarr sends:
+Put the adapter on the same Docker network as Bazarr and set Bazarr's WhisperAI URL to `http://bazarr-scribe-adapter:9000` with **Pass video name** enabled; no host port is needed. On `docker stop`, Granian gives a running transcription up to 30 minutes to finish; keep `stop_grace_period` above that. Run the operator CLI as the service user; `$video` must be the exact absolute path Bazarr sends:
 
 ```sh
 docker compose exec bazarr-scribe-adapter s6-setuidgid hotio /app/.venv/bin/python -m bazarr_scribe_adapter.app --language "$language" --arm "$video" "$max_seconds"
@@ -58,7 +58,7 @@ docker compose exec bazarr-scribe-adapter s6-setuidgid hotio /app/.venv/bin/pyth
 
 ### Automation
 
-Without `SCRIBE_CONFIG` the adapter only serves Bazarr's requests and needs a permit (`--arm`) for each paid transcription. With it, a worker inside the adapter scans each Bazarr instance's Wanted list. `mode` is `dry-run` (default, log only), `translate` (translate existing subtitles through Bazarr, no paid transcription) or `automatic` (also transcribe, within the required `budget` of audio seconds). The file is read once at startup and every path in it is inside the container:
+Without `SCRIBE_CONFIG` the adapter only serves Bazarr's requests and needs a permit (`--arm`) for each paid transcription. When the file lists a `[[bazarr]]` instance, a worker inside the adapter scans its Wanted list. `mode` is `dry-run` (default, log only), `translate` (translate existing subtitles through Bazarr, no paid transcription) or `automatic` (also transcribe, within the required `budget` of audio seconds). The file is read once at startup and every path in it is inside the container:
 
 ```toml
 mode = "automatic"
@@ -75,7 +75,7 @@ key_file = "/run/secrets/bazarr_key"
 targets = ["en", "da", "ur"]   # optional
 ```
 
-Save it as `/config/data/scribe.toml`, set `SCRIBE_CONFIG=/config/data/scribe.toml`, mount each `key_file` read-only like the ElevenLabs key and restart. To write it interactively instead, run the setup wizard in a private terminal:
+Save it as `/config/data/scribe.toml`, add `SCRIBE_CONFIG=/config/data/scribe.toml` and a read-only mount for each `key_file` to the compose file, then recreate the container with `docker compose up -d`. To write it interactively instead, run the setup wizard in a private terminal. After you type `APPLY` it can also change live Bazarr and Lingarr settings (`--check` only previews), and it may write the TOML as `scribe.toml.new`, so point `SCRIBE_CONFIG` at the file it reports:
 
 ```sh
 docker compose exec -it bazarr-scribe-adapter s6-setuidgid hotio /app/.venv/bin/python -m bazarr_scribe_adapter.setup
