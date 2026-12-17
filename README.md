@@ -56,7 +56,7 @@ docker compose exec bazarr-scribe-adapter s6-setuidgid hotio /app/.venv/bin/pyth
 
 ### Automation
 
-When the `SCRIBE_CONFIG` file lists a `[[bazarr]]` instance, a worker inside the adapter scans its Wanted list. `mode` is `dry-run` (default, log only), `translate` (translate existing subtitles through Bazarr, no paid transcription) or `automatic` (also transcribe, within the required `budget` of audio seconds for automatic work). Outside `automatic` mode, every paid transcription still needs a permit (`--arm`). The file is read once at startup and every path in it is inside the container:
+When the `SCRIBE_CONFIG` file lists a `[[bazarr]]` instance, a worker inside the adapter scans its Wanted list. `mode` is `dry-run` (default, log only), `translate` (translate existing subtitles through Bazarr, no paid transcription) or `automatic` (also transcribe, within the required `budget` of audio seconds). Only transcriptions the worker starts in `automatic` mode draw on the budget; any other paid transcription, in any mode, still needs a permit (`--arm`). The file is read once at startup and every path in it is inside the container:
 
 ```toml
 mode = "automatic"
@@ -79,7 +79,7 @@ Save it as `/config/data/scribe.toml`, add `SCRIBE_CONFIG=/config/data/scribe.to
 docker compose exec bazarr-scribe-adapter s6-setuidgid hotio /app/.venv/bin/python -m bazarr_scribe_adapter.setup
 ```
 
-After you type `APPLY` the wizard can also change live Bazarr and Lingarr settings; `--check` only previews. Accept its default path under `/config/data`. If it reports a `.new` file beside an existing TOML, point `SCRIBE_CONFIG` at that file, then recreate the container.
+After you type `APPLY` the wizard can also change live Bazarr and Lingarr settings; `--check` only previews. Its default path is the current `SCRIBE_CONFIG`, or `/config/data/scribe.toml` when unset. Point `SCRIBE_CONFIG` at the file it writes (a `.new` file beside any existing TOML), then recreate the container.
 
 ## Building
 
