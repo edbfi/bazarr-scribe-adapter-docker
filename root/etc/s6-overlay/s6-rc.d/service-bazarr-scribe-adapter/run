@@ -7,4 +7,7 @@ umask "${UMASK}"
 HOME="${APP_DIR}" && export HOME
 
 cd "${APP_DIR}" || exit 1
-exec s6-setuidgid hotio "${APP_DIR}/.venv/bin/python" -m uvicorn bazarr_scribe_adapter.app:app --host 0.0.0.0 --port "${PORT}" --no-access-log
+# The Litestar launcher forwards SIGTERM to Granian, whose workers get up to 30 minutes to
+# finish a running transcription; keep stop_grace_period above that.
+exec s6-setuidgid hotio "${APP_DIR}/.venv/bin/python" -I -m litestar --app bazarr_scribe_adapter.app:app \
+    run --host 0.0.0.0 --port "${PORT}" --no-access-log --workers-kill-timeout 1800
