@@ -30,7 +30,8 @@ The release channel follows the app's latest published, non-prerelease GitHub Re
 ## Environment Variables
 
 - `PUID`, `PGID`, `UMASK` and `TZ` work as on every Hotio image; the app runs as `PUID:PGID`.
-- `SCRIBE_LANGUAGES` and `SCRIBE_CAPTIONS` are described in the [app README](https://github.com/edbfi/bazarr-scribe-adapter#configuration).
+- `SCRIBE_LANGUAGES`, `SCRIBE_CAPTIONS` and `SCRIBE_LOG_LEVEL` are described in the [app README](https://github.com/edbfi/bazarr-scribe-adapter#configuration).
+- `SCRIBE_CONFIG` optionally points to a TOML file for the automation worker and ElevenLabs keys; see below.
 - The ElevenLabs key is a file mounted read-only at `/run/secrets/elevenlabs_key`, readable by `PUID`.
 - State lives in `/config/data` (mode 0700). Keep it: it holds the ledger, cache and saved responses.
 
@@ -42,8 +43,6 @@ services:
       - PUID=1000
       - PGID=1000
       - TZ=Etc/UTC
-      - SCRIBE_LANGUAGES=en:eng,da:dan,ur:urd,tr:tur
-      - SCRIBE_CAPTIONS=false
     volumes:
       - /path/to/config:/config
       - /path/to/elevenlabs_key:/run/secrets/elevenlabs_key:ro
@@ -52,11 +51,40 @@ services:
     stop_grace_period: 35m
 ```
 
-Put the adapter on the same Docker network as Bazarr and set Bazarr's WhisperAI URL to `http://bazarr-scribe-adapter:9000`; no host port is needed. `stop_grace_period` bounds how long a stop waits for a running transcription to finish. Run the operator CLI as the service user; `$video` must be the exact absolute path Bazarr sends:
+Put the adapter on the same Docker network as Bazarr and set Bazarr's WhisperAI URL to `http://bazarr-scribe-adapter:9000` with **Pass video name** enabled and Whisper fallback off; no host port is needed. On `docker stop`, Granian gives a running transcription up to 30 minutes to finish; keep `stop_grace_period` above that. Run the operator CLI as the service user; `$video` must be the exact absolute path Bazarr sends:
 
 ```sh
 docker compose exec bazarr-scribe-adapter s6-setuidgid hotio /app/.venv/bin/python -m bazarr_scribe_adapter.app --language "$language" --arm "$video" "$max_seconds"
 ```
+
+### Automation
+
+When the `SCRIBE_CONFIG` file lists a `[[bazarr]]` instance, a worker inside the adapter scans its Wanted list. `mode` is `dry-run` (default, log only), `translate` (translate existing subtitles through Bazarr, no paid transcription) or `automatic` (also transcribe, within the required `budget` of audio seconds). Only transcriptions the worker starts in `automatic` mode draw on the budget; any other paid transcription, in any mode, still needs a permit (`--arm`). The file is read once at startup and every path in it is inside the container:
+
+```toml
+mode = "automatic"
+
+[budget]
+max_seconds = 7200       # per file
+daily_seconds = 14400
+monthly_seconds = 216000
+
+[[bazarr]]
+name = "main"
+url = "http://bazarr:6767"
+key_file = "/run/secrets/bazarr_key"
+targets = ["en", "da", "ur"]   # optional
+```
+
+The app README's [Worker scope](https://github.com/edbfi/bazarr-scribe-adapter#worker-scope) and [Translation lifecycle](https://github.com/edbfi/bazarr-scribe-adapter#translation-lifecycle) sections cover the other `[[bazarr]]` keys, such as `max_translations`, and how the worker retries translations through Bazarr. To follow translations in Lingarr, the adapter must reach Lingarr at the address Bazarr uses, or at `lingarr_url`.
+
+Save it as `/config/data/scribe.toml`, add `SCRIBE_CONFIG=/config/data/scribe.toml` and a read-only mount for each `key_file` to the compose file (the TOML and every key file must be readable by `PUID`), then recreate the container with `docker compose up -d`. To write it interactively instead, run the setup wizard in a private terminal:
+
+```sh
+docker compose exec bazarr-scribe-adapter s6-setuidgid hotio /app/.venv/bin/python -m bazarr_scribe_adapter.setup
+```
+
+After you type `APPLY` the wizard can also change live Bazarr and Lingarr settings; `--check` only previews. Its default path is the current `SCRIBE_CONFIG`, or `/config/data/scribe.toml` when unset. Point `SCRIBE_CONFIG` at the file it writes (a `.new` file beside any existing TOML), then recreate the container.
 
 ## Building
 
