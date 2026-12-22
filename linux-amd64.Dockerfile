@@ -28,4 +28,3 @@ RUN mkdir -p "${CONFIG_DIR}/data" && \
 
 COPY root/ /
 RUN find /etc/s6-overlay/s6-rc.d -name "run*" -execdir chmod +x {} +
-COPY LICENSE /usr/share/licenses/bazarr-scribe-adapter-docker/
