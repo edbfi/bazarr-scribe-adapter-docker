@@ -11,7 +11,7 @@
   <a href="https://github.com/moby/moby" title="Moby source"><img src="https://img.shields.io/badge/Docker-2496ED?style=flat&amp;logo=docker&amp;logoColor=white" alt="Docker"></a>
   <a href="https://github.com/edbfi/bazarr-scribe-adapter"><img src="https://img.shields.io/badge/Bazarr_Scribe_Adapter-3E8F8D?style=flat" alt="Bazarr Scribe Adapter"></a>
   <br>
-  <a href="https://github.com/edbfi/bazarr-scribe-adapter-docker/blob/release/LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat" alt="Image license: GPL-3.0"></a>
+  <a href="https://github.com/edbfi/bazarr-scribe-adapter-docker/blob/release/LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat" alt="Docker packaging license: GPL-3.0"></a>
   <a href="https://github.com/edbfi/bazarr-scribe-adapter/releases/latest"><img src="https://img.shields.io/github/v/release/edbfi/bazarr-scribe-adapter?sort=semver&amp;style=flat&amp;color=blue" alt="Latest app release"></a>
 </p>
 
@@ -26,7 +26,7 @@ The image is `ghcr.io/edbfi/bazarr-scribe-adapter-docker`, for amd64 and arm64.
 
 | Tag | Contains |
 | --- | --- |
-| `release` | The latest stable release |
+| `release`, `latest` | The latest stable release |
 | `nightly` | The latest commit on the app's `main` branch, which may be unstable |
 
 To stay on one build, pick a tag ending in a commit, such as `release-a9db215`, from the [full list](https://github.com/edbfi/bazarr-scribe-adapter-docker/pkgs/container/bazarr-scribe-adapter-docker/versions). Version tags such as `release-0.2.0` move when the image is rebuilt.
@@ -43,4 +43,4 @@ The adapter's own settings are in [setup and operation](https://github.com/edbfi
 
 ## License
 
-The image is [GPL-3.0](LICENSE). The app is [AGPL-3.0-or-later](https://github.com/edbfi/bazarr-scribe-adapter/blob/main/LICENSE).
+The Docker packaging is [GPL-3.0](LICENSE). The app is [AGPL-3.0-or-later](https://github.com/edbfi/bazarr-scribe-adapter/blob/main/LICENSE).
